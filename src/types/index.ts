@@ -24,10 +24,10 @@ export interface Service {
   id: string;
   title: string;
   shortDescription: string;
-  problem: string;
+  problem?: string;
   deliverables: string[];
-  expectedImpact: string;
-  badge: string;
+  expectedImpact?: string;
+  badge?: string;
   iconName: string;
   customIconUrl?: string;
 }
@@ -60,6 +60,11 @@ export interface SiteConfig {
   heroSubheadline: string;
   location: string;
   experienceYears: string;
+  profileImage?: {
+    url?: string;
+    alt?: string;
+    caption?: string;
+  };
   availability: {
     status: 'available' | 'limited' | 'booked';
     badgeText: string;
@@ -175,6 +180,36 @@ export interface TrustBlock extends BaseBlock {
   subheadline?: string;
 }
 
+export interface TrustStripBlock extends BaseBlock {
+  _type: 'trustStripBlock';
+  badge?: string;
+}
+
+export interface AboutBlock extends BaseBlock {
+  _type: 'aboutBlock';
+  badge?: string;
+  headline?: string;
+}
+
+export interface WhyChooseBlock extends BaseBlock {
+  _type: 'whyChooseBlock';
+  badge?: string;
+  headline?: string;
+}
+
+export interface TestimonialsBlock extends BaseBlock {
+  _type: 'testimonialsBlock';
+  badge?: string;
+  headline?: string;
+}
+
+export interface KottakkalSeoBlock extends BaseBlock {
+  _type: 'kottakkalSeoBlock';
+  badge?: string;
+  headline?: string;
+  subheadline?: string;
+}
+
 export interface FaqBlock extends BaseBlock {
   _type: 'faqBlock';
   badge?: string;
@@ -198,18 +233,23 @@ export interface ContactBlock extends BaseBlock {
 
 export type PageSectionBlock =
   | HeroBlock
+  | TrustStripBlock
+  | AboutBlock
+  | ServicesBlock
+  | WhyChooseBlock
+  | ProjectsBlock
+  | ProcessBlock
+  | TestimonialsBlock
+  | KottakkalSeoBlock
+  | InsightsBlock
+  | FaqBlock
+  | ContactBlock
   | HeadingTextBlock
   | RichTextBlock
   | ImageBlock
   | ImageWithTextBlock
   | CtaBlock
-  | ServicesBlock
-  | ProjectsBlock
-  | ProcessBlock
-  | TrustBlock
-  | FaqBlock
-  | InsightsBlock
-  | ContactBlock;
+  | TrustBlock;
 
 export interface PageDocument {
   _id: string;

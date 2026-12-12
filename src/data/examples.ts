@@ -1,0 +1,36 @@
+// Illustrative briefs only. Published client work is sourced separately.
+export const examples = [
+  {
+    type: 'Local SEO',
+    title: 'Helping patients find the right clinic',
+    brief: 'A clinic in Kottakkal has two branches but sends every visitor to the same homepage. Patients have to call to find out which branch offers physiotherapy.',
+    task: 'Give each branch a page with its services, opening hours, directions and booking link. Connect each Google Business Profile to the matching page.',
+    measure: 'Compare calls, direction requests and appointment clicks by branch.',
+    query: 'physiotherapy clinic in Kottakkal',
+    before: 'Home | Our Clinics',
+    after: 'Physiotherapy in Kottakkal | Hours & Appointments',
+    path: '/kottakkal/physiotherapy',
+  },
+  {
+    type: 'E-commerce',
+    title: 'Making product categories easier to find',
+    brief: 'An online shop has dozens of filtered URLs for the same collection. The main category is buried several clicks deep.',
+    task: 'Link the collection from the main menu, choose a single URL for duplicate versions and add a short guide to choosing the right size.',
+    measure: 'Check which URL appears in search, then track product views and orders from that collection.',
+    query: 'cotton bedsheets king size',
+    before: 'Products | Page 4',
+    after: 'King Size Cotton Bedsheets | Sizes & Colours',
+    path: '/bedsheets/king-size/cotton',
+  },
+  {
+    type: 'B2B content',
+    title: 'Answering questions before a sales call',
+    brief: 'A software team gets regular questions about migration costs, but their website only describes product features.',
+    task: 'Interview the sales team, write a guide covering data volume, support and downtime, then link to a scoping call from the guide.',
+    measure: 'Review clicks from pricing searches and qualified calls that started on the guide.',
+    query: 'CRM migration cost',
+    before: 'Solutions | CRM Platform',
+    after: 'CRM Migration Costs | A Budget Guide for Teams',
+    path: '/guides/crm-migration-costs',
+  },
+];

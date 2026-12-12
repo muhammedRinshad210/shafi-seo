@@ -9,7 +9,7 @@ export const AudioToggle: React.FC = () => {
     const unsubscribe = ambientAudio.subscribe((playing) => {
       setIsPlaying(playing);
     });
-    return () => unsubscribe();
+    return () => { unsubscribe(); ambientAudio.stop(); };
   }, []);
 
   const handleToggle = async () => {

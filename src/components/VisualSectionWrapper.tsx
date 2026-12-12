@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { PageSectionBlock } from '../types';
 import { ArrowUp, ArrowDown, GripVertical, Plus, Trash2, Edit3 } from 'lucide-react';
-import { sendStudioFocus, createDataAttribute } from '../lib/visualEditing';
+import { sendStudioFocus, createDocDataAttribute } from '../lib/sanity';
 import { AddBlockModal } from './AddBlockModal';
 
 interface VisualSectionWrapperProps {
@@ -53,17 +53,16 @@ export const VisualSectionWrapper: React.FC<VisualSectionWrapperProps> = ({
   const label = sectionTypeLabels[section._type] || section._type.toUpperCase();
   const isCoreSection = section._type === 'heroBlock' || section._type === 'contactBlock';
 
-  const attr = createDataAttribute({
-    id: 'homePage',
-    type: 'page',
-    path: `sections[_key=="${section._key}"]`,
-  });
+  const sectionAttr = createDocDataAttribute('homePage', 'page')([
+    'sections',
+    { _key: section._key },
+  ]).toString();
 
   const handleEditInStudio = () => {
     sendStudioFocus({
       id: 'homePage',
       type: 'page',
-      path: `sections[_key=="${section._key}"]`,
+      path: `sections:${section._key}`,
     });
   };
 
@@ -76,7 +75,7 @@ export const VisualSectionWrapper: React.FC<VisualSectionWrapperProps> = ({
       }`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      data-sanity={attr.toString()}
+      data-sanity={sectionAttr}
     >
       {/* Elementor-Style Floating Section Header Toolbar */}
       <div className="absolute top-2 left-4 right-4 z-40 flex items-center justify-between pointer-events-none">

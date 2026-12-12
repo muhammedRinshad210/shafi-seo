@@ -1,80 +1,83 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
-export const CustomCursor: React.FC = () => {
-  const [position, setPosition] = useState({ x: -100, y: -100 });
-  const [isHovered, setIsHovered] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
+export function CustomCursor() {
+  const follower = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Only activate for mouse/fine pointers
-    const hasFinePointer = window.matchMedia('(pointer: fine)').matches;
-    if (!hasFinePointer) return;
+    const element = follower.current;
+    if (!element) return;
 
-    let targetX = -100;
-    let targetY = -100;
-    let currentX = -100;
-    let currentY = -100;
-    let animationFrameId: number;
+    const media = window.matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    let detach = () => {};
 
-    const onMouseMove = (e: MouseEvent) => {
-      targetX = e.clientX;
-      targetY = e.clientY;
-      if (!isVisible) setIsVisible(true);
-    };
+    function configure() {
+      detach();
+      element!.classList.remove('visible', 'interactive');
+      if (!media.matches) return;
 
-    const onMouseEnterInteractive = () => setIsHovered(true);
-    const onMouseLeaveInteractive = () => setIsHovered(false);
+      let x = 0;
+      let y = 0;
+      let targetX = 0;
+      let targetY = 0;
+      let frame = 0;
+      let visible = false;
 
-    // Smooth Lerp loop
-    const loop = () => {
-      currentX += (targetX - currentX) * 0.25;
-      currentY += (targetY - currentY) * 0.25;
-      setPosition({ x: currentX, y: currentY });
-      animationFrameId = requestAnimationFrame(loop);
-    };
+      function animate() {
+        x += (targetX - x) * 0.24;
+        y += (targetY - y) * 0.24;
+        element!.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        frame = Math.abs(targetX - x) + Math.abs(targetY - y) > 0.1
+          ? requestAnimationFrame(animate) : 0;
+      }
 
-    window.addEventListener('mousemove', onMouseMove, { passive: true });
-    animationFrameId = requestAnimationFrame(loop);
+      function move(event: PointerEvent) {
+        if (event.pointerType !== 'mouse') {
+          hide();
+          return;
+        }
+        targetX = event.clientX;
+        targetY = event.clientY;
+        if (!visible) {
+          x = targetX;
+          y = targetY;
+          element!.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+          element!.classList.add('visible');
+          visible = true;
+        }
+        const interactive = event.target instanceof Element && event.target.closest('a, button, summary, input, select, textarea, [role="button"], [role="tab"]');
+        element!.classList.toggle('interactive', Boolean(interactive));
+        if (!frame) frame = requestAnimationFrame(animate);
+      }
 
-    // Attach listeners to interactive elements
-    const attachHoverListeners = () => {
-      const interactives = document.querySelectorAll('a, button, input, select, textarea, [role="button"], [role="tab"]');
-      interactives.forEach((el) => {
-        el.addEventListener('mouseenter', onMouseEnterInteractive);
-        el.addEventListener('mouseleave', onMouseLeaveInteractive);
-      });
-    };
+      function hide() {
+        visible = false;
+        element!.classList.remove('visible');
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
 
-    attachHoverListeners();
+      document.addEventListener('pointermove', move, { passive: true });
+      document.documentElement.addEventListener('pointerleave', hide);
+      window.addEventListener('blur', hide);
+      document.addEventListener('visibilitychange', hide);
+      document.addEventListener('keydown', hide);
+      detach = () => {
+        hide();
+        document.removeEventListener('pointermove', move);
+        document.documentElement.removeEventListener('pointerleave', hide);
+        window.removeEventListener('blur', hide);
+        document.removeEventListener('visibilitychange', hide);
+        document.removeEventListener('keydown', hide);
+      };
+    }
 
-    // Observe DOM mutations to attach to new elements
-    const observer = new MutationObserver(attachHoverListeners);
-    observer.observe(document.body, { childList: true, subtree: true });
-
+    configure();
+    media.addEventListener('change', configure);
     return () => {
-      cancelAnimationFrame(animationFrameId);
-      window.removeEventListener('mousemove', onMouseMove);
-      observer.disconnect();
+      detach();
+      media.removeEventListener('change', configure);
     };
-  }, [isVisible]);
+  }, []);
 
-  if (!isVisible) return null;
-
-  return (
-    <div
-      className="cursor_wrap"
-      style={{
-        transform: `translate3d(${position.x}px, ${position.y}px, 0)`
-      }}
-      aria-hidden="true"
-    >
-      <div className={`cursor ${isHovered ? 'is-hover' : ''}`}>
-        <div className="cursor_line_top"></div>
-        <div className="cursor_line_bottom"></div>
-        <div className="cursor_line_left"></div>
-        <div className="cursor_line_right"></div>
-        <div className="cursor_dot"></div>
-      </div>
-    </div>
-  );
-};
+  return <div className="cursor-follower" ref={follower} aria-hidden="true"><span /></div>;
+}

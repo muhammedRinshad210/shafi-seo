@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
+import { useOptimistic } from '@sanity/visual-editing';
 import type {
   SiteConfig,
   Service,
@@ -15,9 +16,11 @@ import { faqData as defaultFaq } from '../data/faq';
 import { insightsData as defaultInsights } from '../data/insights';
 import { CMSContext, defaultSections } from './CMSContextBase';
 import {
+  createSanityClient,
   sanityClient,
   isSanityConfigured,
   urlFor,
+  stegaClean,
   SITE_SETTINGS_QUERY,
   PAGE_QUERY,
   SERVICES_QUERY,
@@ -41,9 +44,38 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isCmsConnected, setIsCmsConnected] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Optimistic real-time updates for visual editing in Sanity Presentation Tool
+  const optimisticSections = useOptimistic<PageSectionBlock[]>(
+    sections,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (currentSections, action: any) => {
+      if (action.id === 'homePage' || action.id === 'drafts.homePage') {
+        if (Array.isArray(action.document?.sections)) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          return action.document.sections.map((sec: any) => {
+            if (sec._type === 'imageBlock' && sec.image) {
+              return {
+                ...sec,
+                imageUrl: urlFor(sec.image)?.auto('format').width(1400).url() || undefined,
+              };
+            }
+            if (sec._type === 'imageWithTextBlock' && sec.image) {
+              return {
+                ...sec,
+                imageUrl: urlFor(sec.image)?.auto('format').width(900).url() || undefined,
+              };
+            }
+            return sec;
+          });
+        }
+      }
+      return currentSections;
+    }
+  );
+
   // Fetch all CMS content including page builder document
   useEffect(() => {
-    if (!isSanityConfigured || !sanityClient) {
+    if (!isSanityConfigured) {
       return;
     }
 
@@ -54,14 +86,17 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setError(null);
 
       try {
+        const client = createSanityClient(isVisualEditingActive()) || sanityClient;
+        if (!client) return;
+
         const [settingsRes, pageRes, servicesRes, projectsRes, faqRes, insightsRes] =
           await Promise.allSettled([
-            sanityClient!.fetch(SITE_SETTINGS_QUERY),
-            sanityClient!.fetch(PAGE_QUERY),
-            sanityClient!.fetch(SERVICES_QUERY),
-            sanityClient!.fetch(PROJECTS_QUERY),
-            sanityClient!.fetch(FAQ_QUERY),
-            sanityClient!.fetch(INSIGHTS_QUERY),
+            client.fetch(SITE_SETTINGS_QUERY),
+            client.fetch(PAGE_QUERY),
+            client.fetch(SERVICES_QUERY),
+            client.fetch(PROJECTS_QUERY),
+            client.fetch(FAQ_QUERY),
+            client.fetch(INSIGHTS_QUERY),
           ]);
 
         if (!isMounted) return;
@@ -82,20 +117,36 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             heroSubheadline: cms.heroSubheadline || prev.heroSubheadline,
             location: cms.location || prev.location,
             experienceYears: cms.experienceYears || prev.experienceYears,
+            profileImage: cms.profileImage
+              ? {
+                  url:
+                    urlFor(cms.profileImage)?.auto('format').width(800).height(1000).url() ||
+                    prev.profileImage?.url,
+                  alt: cms.profileImage.alt || 'Shafi - SEO Specialist for Kottakkal Businesses',
+                  caption:
+                    cms.profileImage.caption || 'Shafi // SEO Specialist (Kottakkal, Malappuram)',
+                }
+              : prev.profileImage,
             availability: {
               status: cms.availability?.status || prev.availability.status,
               badgeText: cms.availability?.badgeText || prev.availability.badgeText,
               details: cms.availability?.details || prev.availability.details,
             },
-            contactEmail: cms.contactEmail || prev.contactEmail,
-            whatsappNumber: cms.whatsappNumber || prev.whatsappNumber,
+            contactEmail: stegaClean(cms.contactEmail || prev.contactEmail),
+            whatsappNumber: stegaClean(cms.whatsappNumber || prev.whatsappNumber),
             whatsappDisplay:
               cms.whatsappDisplay && cms.whatsappDisplay !== '+91 98765 43210'
-                ? cms.whatsappDisplay
-                : cms.whatsappNumber || prev.whatsappDisplay,
-            linkedinUrl: cms.socialLinks?.linkedinUrl ?? prev.linkedinUrl,
-            twitterUrl: cms.socialLinks?.twitterUrl ?? prev.twitterUrl,
-            githubUrl: cms.socialLinks?.githubUrl ?? prev.githubUrl,
+                ? stegaClean(cms.whatsappDisplay)
+                : stegaClean(cms.whatsappNumber || prev.whatsappDisplay),
+            linkedinUrl: cms.socialLinks?.linkedinUrl
+              ? stegaClean(cms.socialLinks.linkedinUrl)
+              : prev.linkedinUrl,
+            twitterUrl: cms.socialLinks?.twitterUrl
+              ? stegaClean(cms.socialLinks.twitterUrl)
+              : prev.twitterUrl,
+            githubUrl: cms.socialLinks?.githubUrl
+              ? stegaClean(cms.socialLinks.githubUrl)
+              : prev.githubUrl,
             ctaLabel: cms.ctaLabel || prev.ctaLabel,
           }));
 
@@ -111,7 +162,7 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           }
 
           if (cms.metaTitle && typeof document !== 'undefined') {
-            document.title = cms.metaTitle;
+            document.title = stegaClean(cms.metaTitle);
           }
         }
 
@@ -152,7 +203,7 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           hasLoadedAnyCMSData = true;
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const mappedServices: Service[] = servicesRes.value.map((s: any) => ({
-            id: s.slug?.current || s._id,
+            id: stegaClean(s.slug?.current || s._id),
             title: s.title || '',
             shortDescription: s.shortDescription || '',
             problem: s.problem || '',
@@ -176,8 +227,8 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           hasLoadedAnyCMSData = true;
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const mappedProjects: Project[] = projectsRes.value.map((p: any) => ({
-            id: p.slug?.current || p._id,
-            slug: p.slug?.current || p._id,
+            id: stegaClean(p.slug?.current || p._id),
+            slug: stegaClean(p.slug?.current || p._id),
             title: p.title || '',
             industry: p.industry || '',
             summary: p.summary || '',
@@ -198,7 +249,7 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             gallery: (p.gallery || [])
               .map((g: any) => urlFor(g)?.auto('format').width(1200).url())
               .filter(Boolean),
-            projectUrl: p.projectUrl || undefined,
+            projectUrl: p.projectUrl ? stegaClean(p.projectUrl) : undefined,
             published: Boolean(p.published),
             featured: Boolean(p.featured),
           }));
@@ -214,7 +265,7 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           hasLoadedAnyCMSData = true;
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const mappedFaq: FAQItem[] = faqRes.value.map((f: any) => ({
-            id: f._id,
+            id: stegaClean(f._id),
             question: f.question || '',
             answer: f.answer || '',
             category: f.category || 'general',
@@ -231,8 +282,8 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           hasLoadedAnyCMSData = true;
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const mappedInsights: InsightArticle[] = insightsRes.value.map((i: any) => ({
-            id: i.slug?.current || i._id,
-            slug: i.slug?.current || i._id,
+            id: stegaClean(i.slug?.current || i._id),
+            slug: stegaClean(i.slug?.current || i._id),
             title: i.title || '',
             summary: i.summary || '',
             readTime: i.readTime || '5 min read',
@@ -275,7 +326,7 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const data = event.data;
       if (!data || typeof data !== 'object') return;
 
-      // Enable visual editing on any presentation handshake or toggle
+      // Enable visual editing on presentation handshake or toggle
       if (
         data.type === 'visual-editing/toggle' ||
         data.type === 'presentation/toggle' ||
@@ -368,7 +419,7 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       faqItems,
       insights,
       pageData,
-      sections,
+      sections: optimisticSections,
       isVisualEditing,
       moveSection,
       addSection,
@@ -386,7 +437,7 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       faqItems,
       insights,
       pageData,
-      sections,
+      optimisticSections,
       isVisualEditing,
       moveSection,
       addSection,

@@ -1,33 +1,25 @@
+import { useCMSData } from '../../context/useCMSData';
 import React from 'react';
 import type { ImageWithTextBlock } from '../../types';
 import { CornerNotch } from '../CornerNotch';
-import { createDataAttribute } from '../../lib/visualEditing';
+import { createSectionDataAttribute } from '../../lib/sanity';
 import { ArrowRight } from 'lucide-react';
 
 interface ImageWithTextBlockProps {
   block: ImageWithTextBlock;
   onOpenContact?: () => void;
-  documentId?: string;
-  documentType?: string;
 }
 
 export const ImageWithTextBlockComponent: React.FC<ImageWithTextBlockProps> = ({
   block,
   onOpenContact,
-  documentId = 'homePage',
-  documentType = 'page',
 }) => {
-  const attr = createDataAttribute({
-    id: documentId,
-    type: documentType,
-    path: `sections[_key=="${block._key}"]`,
-  });
-
+  const phone = useCMSData().siteConfig.whatsappNumber.replace(/\D/g, '');
   const handleAction = () => {
     if (block.ctaAction === 'contact' || block.ctaAction === 'drawer') {
       if (onOpenContact) onOpenContact();
-    } else if (block.ctaAction === 'whatsapp') {
-      window.open('https://wa.me/919876543210', '_blank', 'noopener,noreferrer');
+    } else if (block.ctaAction === 'whatsapp' && phone && phone !== '919876543210') {
+      window.open('https://wa.me/' + phone, '_blank', 'noopener,noreferrer');
     } else if (onOpenContact) {
       onOpenContact();
     }
@@ -38,7 +30,7 @@ export const ImageWithTextBlockComponent: React.FC<ImageWithTextBlockProps> = ({
   return (
     <section
       className="custom-image-text-section section-padding relative z-10"
-      data-sanity={attr.toString()}
+      data-sanity={createSectionDataAttribute(block._key)}
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
         <div className="cyber-card p-8 md:p-12 relative bg-dark-card border border-white/10">
@@ -55,7 +47,7 @@ export const ImageWithTextBlockComponent: React.FC<ImageWithTextBlockProps> = ({
               {block.badge && (
                 <div
                   className="inline-flex items-center gap-2 px-3 py-1 bg-neon-lime/10 border border-neon-lime/30 text-neon-lime text-xs font-mono font-bold tracking-widest uppercase mb-4"
-                  data-sanity={attr.scope('badge')}
+                  data-sanity={createSectionDataAttribute(block._key, 'badge')}
                 >
                   <span className="w-1.5 h-1.5 bg-neon-lime rounded-full" />
                   {block.badge}
@@ -64,14 +56,14 @@ export const ImageWithTextBlockComponent: React.FC<ImageWithTextBlockProps> = ({
 
               <h2
                 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight leading-tight mb-6"
-                data-sanity={attr.scope('headline')}
+                data-sanity={createSectionDataAttribute(block._key, 'headline')}
               >
                 {block.headline}
               </h2>
 
               <p
                 className="text-white/70 text-base sm:text-lg leading-relaxed mb-8 whitespace-pre-line"
-                data-sanity={attr.scope('text')}
+                data-sanity={createSectionDataAttribute(block._key, 'text')}
               >
                 {block.text}
               </p>
@@ -81,7 +73,7 @@ export const ImageWithTextBlockComponent: React.FC<ImageWithTextBlockProps> = ({
                   type="button"
                   onClick={handleAction}
                   className="inline-flex items-center gap-3 px-6 py-3.5 bg-neon-lime text-dark-bg font-mono font-bold text-sm uppercase tracking-wider transition-all duration-300 hover:shadow-[0_0_25px_rgba(235,251,29,0.4)] hover:scale-102"
-                  data-sanity={attr.scope('ctaLabel')}
+                  data-sanity={createSectionDataAttribute(block._key, 'ctaLabel')}
                 >
                   <span>{block.ctaLabel}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -92,8 +84,8 @@ export const ImageWithTextBlockComponent: React.FC<ImageWithTextBlockProps> = ({
             {/* Image Column */}
             <div className={`lg:col-span-5 ${isImageLeft ? 'lg:order-1' : 'lg:order-2'}`}>
               <div
-                className="relative overflow-hidden rounded-sm border border-white/10 group aspect-4/3 bg-white/5"
-                data-sanity={attr.scope('image')}
+                className="relative overflow-hidden rounded-sm border border-white/10 group aspect-4/3 bg-white/5 cursor-pointer"
+                data-sanity={createSectionDataAttribute(block._key, 'image')}
               >
                 <CornerNotch position="top-right" />
                 <CornerNotch position="bottom-left" />

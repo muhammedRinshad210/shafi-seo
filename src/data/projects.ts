@@ -13,8 +13,8 @@ import type { Project } from '../types';
  * Set `published: false` to draft or hide incomplete projects.
  *
  * If ALL projects are set to `published: false`, the website automatically
- * renders an elegant, professional empty state inviting visitors to discuss
- * their project and become the next featured case study.
+ * shows illustrative sample briefs. Verify any results and obtain permission
+ * before publishing a client project.
  * =====================================================================
  */
 
@@ -54,7 +54,7 @@ export const projectsData: Project[] = [
     ],
     duration: '4-Month Engagement',
     tools: ['Google Search Console', 'Screaming Frog', 'Next.js SSR', 'Schema.org', 'Lighthouse'],
-    published: true,
+    published: false,
     featured: true
   },
   {
@@ -92,7 +92,7 @@ export const projectsData: Project[] = [
     ],
     duration: '3-Month Sprint',
     tools: ['Google Search Console', 'Ahrefs', 'Schema Markup Validator', 'Shopify Liquid', 'Sitebulb'],
-    published: true,
+    published: false,
     featured: true
   },
   {
@@ -130,7 +130,7 @@ export const projectsData: Project[] = [
     ],
     duration: '5-Month Partnership',
     tools: ['Google Business Profile Manager', 'BrightLocal', 'Schema.org', 'Google Maps API'],
-    published: true,
+    published: false,
     featured: false
   }
 ];

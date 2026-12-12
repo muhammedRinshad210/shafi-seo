@@ -1,7 +1,7 @@
 import { defineConfig } from 'sanity';
 import { structureTool } from 'sanity/structure';
 import { visionTool } from '@sanity/vision';
-import { presentationTool, defineLocations } from 'sanity/presentation';
+import { presentationTool, defineLocations, defineDocuments } from 'sanity/presentation';
 import { schemaTypes } from './schemas';
 
 // Support both environment variable and fallback configuration
@@ -66,12 +66,35 @@ export default defineConfig({
     presentationTool({
       title: 'Visual Editor (Presentation)',
       previewUrl: {
-        origin: previewOrigin,
+        initial: `${previewOrigin}/shafi-seo/`,
         previewMode: {
           enable: '/shafi-seo/?preview=true',
         },
       },
+      allowOrigins: [
+        'https://muhammedrinshad210.github.io',
+        'http://localhost:5173',
+        'http://localhost:4173',
+        'http://localhost:3000',
+        'http://127.0.0.1:5173',
+        'http://127.0.0.1:4173',
+        'http://127.0.0.1:3000',
+      ],
       resolve: {
+        mainDocuments: defineDocuments([
+          {
+            route: '/shafi-seo/',
+            filter: `_type == "page" && (slug.current == "home" || _id in ["homePage", "drafts.homePage"])`,
+          },
+          {
+            route: '/shafi-seo',
+            filter: `_type == "page" && (slug.current == "home" || _id in ["homePage", "drafts.homePage"])`,
+          },
+          {
+            route: '/',
+            filter: `_type == "page" && (slug.current == "home" || _id in ["homePage", "drafts.homePage"])`,
+          },
+        ]),
         locations: {
           page: defineLocations({
             select: {

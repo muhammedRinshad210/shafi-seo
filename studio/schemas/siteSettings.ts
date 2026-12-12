@@ -21,13 +21,39 @@ export const siteSettingsType = defineType({
       initialValue: 'Shafi',
     }),
     defineField({
+      name: 'profileImage',
+      title: 'Shafi Profile Portrait',
+      type: 'image',
+      group: 'general',
+      description: 'Real professional portrait of Shafi for the hero section (4:5 portrait ratio recommended).',
+      options: {
+        hotspot: true,
+      },
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Alternative Text',
+          type: 'string',
+          description: 'Accessible description for screen readers and SEO (e.g., "Shafi - SEO Specialist for Kottakkal Businesses").',
+          initialValue: 'Shafi - SEO Specialist for Kottakkal Businesses',
+        }),
+        defineField({
+          name: 'caption',
+          title: 'Caption / Credential Tag',
+          type: 'string',
+          description: 'Subtle cyber HUD label displayed with the portrait.',
+          initialValue: 'Shafi // SEO Specialist (Kottakkal, Malappuram)',
+        }),
+      ],
+    }),
+    defineField({
       name: 'brandTitle',
       title: 'Brand Title & Scope',
       type: 'string',
       group: 'general',
-      description: 'Short professional descriptor e.g. "Independent SEO Specialist & Search Visibility Consultant".',
+      description: 'Short professional descriptor e.g. "SEO Specialist for Kottakkal & Malappuram Businesses".',
       validation: (Rule) => Rule.required(),
-      initialValue: 'Independent SEO Specialist & Search Visibility Consultant',
+      initialValue: 'SEO Specialist for Kottakkal & Malappuram Businesses',
     }),
     defineField({
       name: 'tagline',
@@ -35,7 +61,7 @@ export const siteSettingsType = defineType({
       type: 'string',
       group: 'general',
       description: 'Catchphrase displayed in subtle brand accents.',
-      initialValue: 'Helping Businesses Get Discovered Through Smarter SEO',
+      initialValue: 'SEO That Helps Kottakkal Businesses Get Found on Google',
     }),
     defineField({
       name: 'heroHeadline',
@@ -44,7 +70,7 @@ export const siteSettingsType = defineType({
       group: 'general',
       description: 'Primary editorial headline in the top hero section.',
       validation: (Rule) => Rule.required(),
-      initialValue: 'SEO That Helps the Right People Find You.',
+      initialValue: 'SEO That Helps Kottakkal Businesses Get Found on Google',
     }),
     defineField({
       name: 'heroSubheadline',
@@ -53,7 +79,7 @@ export const siteSettingsType = defineType({
       rows: 2,
       group: 'general',
       description: 'Supporting description directly below the main headline.',
-      initialValue: 'Technical SEO, keyword research, and on-page optimisation for better search visibility.',
+      initialValue: 'I help businesses in Kottakkal and Malappuram improve their Google visibility through practical technical, on-page and local SEO.',
     }),
     defineField({
       name: 'location',
@@ -62,7 +88,7 @@ export const siteSettingsType = defineType({
       group: 'general',
       description: 'Physical or operational base for Local SEO representation.',
       validation: (Rule) => Rule.required(),
-      initialValue: 'Based in Manjeri, Malappuram, Kerala, India',
+      initialValue: 'Based in Manjeri, Malappuram — Serving Kottakkal & Kerala',
     }),
     defineField({
       name: 'experienceYears',
@@ -191,7 +217,7 @@ export const siteSettingsType = defineType({
       rows: 2,
       group: 'general',
       description: 'Text in footer column acknowledging location and technical philosophy.',
-      initialValue: 'Architected for organic discovery. Serving ambitious businesses from Manjeri, Malappuram, Kerala.',
+      initialValue: 'Architected for organic discovery. Based in Manjeri, Malappuram — Serving ambitious businesses across Kottakkal & Kerala.',
     }),
     defineField({
       name: 'metaTitle',
@@ -199,7 +225,7 @@ export const siteSettingsType = defineType({
       type: 'string',
       group: 'seo',
       description: 'Browser tab title and search engine title tag.',
-      initialValue: 'Shafi | SEO Specialist in Manjeri, Malappuram',
+      initialValue: 'SEO Specialist for Kottakkal Businesses | Shafi',
     }),
     defineField({
       name: 'metaDescription',
@@ -208,7 +234,7 @@ export const siteSettingsType = defineType({
       rows: 3,
       group: 'seo',
       description: 'Search snippet description (under 160 characters recommended).',
-      initialValue: 'SEO specialist based in Manjeri, Malappuram, Kerala, offering technical SEO, keyword research, on-page optimisation, and organic growth strategies.',
+      initialValue: 'Shafi helps businesses in Kottakkal and Malappuram improve Google visibility through practical local, technical and on-page SEO. Get in touch.',
     }),
     defineField({
       name: 'ogImage',

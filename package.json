@@ -12,8 +12,10 @@
     "studio:deploy": "npm --prefix studio run deploy"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
     "@sanity/client": "^8.11.0",
     "@sanity/image-url": "^2.1.1",
+    "@sanity/visual-editing": "^6.2.0",
     "lucide-react": "^1.61.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

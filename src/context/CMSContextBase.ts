@@ -16,11 +16,11 @@ import { insightsData as defaultInsights } from '../data/insights';
 
 export const defaultSections: PageSectionBlock[] = [
   { _key: 'section-hero', _type: 'heroBlock' },
+  { _key: 'section-trust-strip', _type: 'trustStripBlock' },
+  { _key: 'section-about', _type: 'aboutBlock' },
   { _key: 'section-services', _type: 'servicesBlock' },
   { _key: 'section-projects', _type: 'projectsBlock' },
   { _key: 'section-process', _type: 'processBlock' },
-  { _key: 'section-trust', _type: 'trustBlock' },
-  { _key: 'section-insights', _type: 'insightsBlock' },
   { _key: 'section-faq', _type: 'faqBlock' },
   { _key: 'section-contact', _type: 'contactBlock' },
 ];

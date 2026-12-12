@@ -265,3 +265,144 @@ export const contactBlockType = defineType({
     },
   },
 });
+
+export const trustStripBlockType = defineType({
+  name: 'trustStripBlock',
+  title: 'Credibility & Trust Strip',
+  type: 'object',
+  fields: [
+    defineField({
+      name: 'badge',
+      title: 'Strip Badge',
+      type: 'string',
+      initialValue: 'CREDIBILITY STRIP',
+    }),
+  ],
+  preview: {
+    prepare() {
+      return {
+        title: 'Credibility & Trust Strip',
+        subtitle: 'Fast metrics: Google Search Essentials, Core Web Vitals, 1-on-1 Specialist',
+      };
+    },
+  },
+});
+
+export const aboutBlockType = defineType({
+  name: 'aboutBlock',
+  title: 'About Shafi Section',
+  type: 'object',
+  fields: [
+    defineField({
+      name: 'badge',
+      title: 'Section Badge',
+      type: 'string',
+      initialValue: 'ABOUT SHAFI',
+    }),
+    defineField({
+      name: 'headline',
+      title: 'Section Headline',
+      type: 'string',
+      initialValue: 'Independent SEO Specialist Based in Manjeri, Serving Kottakkal',
+    }),
+  ],
+  preview: {
+    prepare() {
+      return {
+        title: 'About Shafi Section',
+        subtitle: 'Personal background, technical philosophy, and operational base',
+      };
+    },
+  },
+});
+
+export const whyChooseBlockType = defineType({
+  name: 'whyChooseBlock',
+  title: 'Why Choose Shafi Section',
+  type: 'object',
+  fields: [
+    defineField({
+      name: 'badge',
+      title: 'Section Badge',
+      type: 'string',
+      initialValue: 'WHY CHOOSE SHAFI',
+    }),
+    defineField({
+      name: 'headline',
+      title: 'Section Headline',
+      type: 'string',
+      initialValue: 'Why Kottakkal Brands Hire an Independent Senior Specialist',
+    }),
+  ],
+  preview: {
+    prepare() {
+      return {
+        title: 'Why Choose Shafi Section',
+        subtitle: 'Specialist accountability vs. generic agency layer comparison',
+      };
+    },
+  },
+});
+
+export const testimonialsBlockType = defineType({
+  name: 'testimonialsBlock',
+  title: 'Client Testimonials Section',
+  type: 'object',
+  fields: [
+    defineField({
+      name: 'badge',
+      title: 'Section Badge',
+      type: 'string',
+      initialValue: 'CLIENT FEEDBACK',
+    }),
+    defineField({
+      name: 'headline',
+      title: 'Section Headline',
+      type: 'string',
+      initialValue: 'Client Feedback & Commercial Impact',
+    }),
+  ],
+  preview: {
+    prepare() {
+      return {
+        title: 'Client Testimonials Section',
+        subtitle: 'Verified client reviews and feedback on organic search gains',
+      };
+    },
+  },
+});
+
+export const kottakkalSeoBlockType = defineType({
+  name: 'kottakkalSeoBlock',
+  title: 'Kottakkal Local SEO Section',
+  type: 'object',
+  fields: [
+    defineField({
+      name: 'badge',
+      title: 'Section Badge',
+      type: 'string',
+      initialValue: 'LOCAL SEARCH DOMINANCE',
+    }),
+    defineField({
+      name: 'headline',
+      title: 'Section Headline',
+      type: 'string',
+      initialValue: 'Local SEO Tailored for Kottakkal & Malappuram Businesses',
+    }),
+    defineField({
+      name: 'subheadline',
+      title: 'Section Subheadline',
+      type: 'text',
+      rows: 2,
+      initialValue: 'Capture high-intent searches from customers actively looking for Ayurvedic healthcare, retail, medical clinics, and services in Kottakkal.',
+    }),
+  ],
+  preview: {
+    prepare() {
+      return {
+        title: 'Kottakkal Local SEO Section',
+        subtitle: 'Dedicated local SEO guide, Google Map Pack, and Malappuram targeting',
+      };
+    },
+  },
+});

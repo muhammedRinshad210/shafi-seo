@@ -1,215 +1,92 @@
-import React, { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { CMSProvider } from './context/CMSContext';
 import { useCMSData } from './context/useCMSData';
-import { EnterScreen } from './components/EnterScreen';
-import { CyberGridCanvas } from './components/CyberGridCanvas';
-import { CustomCursor } from './components/CustomCursor';
-import { LeadDrawer } from './components/LeadDrawer';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
+import { TrustStrip } from './components/TrustStrip';
 import { About } from './components/About';
 import { Services } from './components/Services';
 import { Projects } from './components/Projects';
 import { Process } from './components/Process';
-import { Trust } from './components/Trust';
 import { Insights } from './components/Insights';
 import { FAQ } from './components/FAQ';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
-import { SectionDivider } from './components/SectionDivider';
+import { CustomCursor } from './components/CustomCursor';
 import { VisualSectionWrapper } from './components/VisualSectionWrapper';
 import { VisualEditorBadge } from './components/VisualEditorBadge';
 import {
-  HeadingTextBlockComponent,
-  RichTextBlockComponent,
-  ImageBlockComponent,
-  ImageWithTextBlockComponent,
-  CtaBlockComponent,
+  HeadingTextBlockComponent, RichTextBlockComponent, ImageBlockComponent,
+  ImageWithTextBlockComponent, CtaBlockComponent,
 } from './components/blocks';
-import type {
-  PageSectionBlock,
-  HeroBlock,
-  HeadingTextBlock,
-  RichTextBlock,
-  ImageBlock,
-  ImageWithTextBlock,
-  CtaBlock,
-} from './types';
-import { ambientAudio } from './utils/ambientAudio';
+import type { PageSectionBlock } from './types';
 import './App.css';
 
-const PortfolioContent: React.FC = () => {
-  const [isEntered, setIsEntered] = useState(() => {
-    return typeof window !== 'undefined' && sessionStorage.getItem('shafi_seo_entered') === 'true';
-  });
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [selectedServiceForInquiry, setSelectedServiceForInquiry] = useState<string | undefined>(
-    undefined
-  );
+const VisualEditing = lazy(() => import('@sanity/visual-editing/react').then(module => ({ default: module.VisualEditing })));
 
+function Portfolio() {
+  const [service, setService] = useState('');
   const { sections, isVisualEditing, moveSection, addSection, removeSection } = useCMSData();
+  const contact = () => document.getElementById('contact')?.scrollIntoView();
 
-  const handleOpenLeadDrawer = (serviceTitle?: string) => {
-    if (serviceTitle) {
-      setSelectedServiceForInquiry(serviceTitle);
+  function renderSection(block: PageSectionBlock) {
+    switch (block._type) {
+      case 'heroBlock': return <Hero block={block} />;
+      case 'trustStripBlock': return <TrustStrip />;
+      case 'aboutBlock': return <About />;
+      case 'servicesBlock': return <Services onSelectService={setService} />;
+      case 'projectsBlock': return <Projects />;
+      case 'processBlock': return <Process />;
+      case 'insightsBlock': return <Insights />;
+      case 'faqBlock': return <FAQ />;
+      case 'contactBlock': return <Contact service={service} onService={setService} />;
+      case 'headingTextBlock': return <HeadingTextBlockComponent block={block} />;
+      case 'richTextBlock': return <RichTextBlockComponent block={block} />;
+      case 'imageBlock': return <ImageBlockComponent block={block} />;
+      case 'imageWithTextBlock': return <ImageWithTextBlockComponent block={block} onOpenContact={contact} />;
+      case 'ctaBlock': return <CtaBlockComponent block={block} onOpenContact={contact} />;
+      case 'trustBlock':
+      case 'whyChooseBlock':
+        return <section className="wrap section"><h2>{block.headline || 'Work directly with me.'}</h2>
+          <p className="subheading">You’ll have one point of contact for the audit, implementation and reporting.</p></section>;
+      case 'kottakkalSeoBlock':
+        return <section className="wrap section"><h2>{block.headline || 'Local SEO for Kottakkal.'}</h2>
+          <p className="subheading">{block.subheadline || 'I help customers find the right branch, check opening hours and get in touch through Search and Maps.'}</p>
+          <a className="inline-link" href="#contact">Discuss local SEO</a></section>;
+      // Legacy testimonial blocks only contain sample reviews.
+      case 'testimonialsBlock': return null;
     }
-    setIsDrawerOpen(true);
-  };
-
-  const handleScrollToContact = (serviceTitle?: string) => {
-    if (serviceTitle) {
-      setSelectedServiceForInquiry(serviceTitle);
-    }
-    const contactElement = document.getElementById('contact');
-    if (contactElement) {
-      contactElement.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const renderSectionBlock = (section: PageSectionBlock, index: number) => {
-    const blockContent = (() => {
-      switch (section._type) {
-        case 'heroBlock': {
-          const hero = section as HeroBlock;
-          return (
-            <React.Fragment>
-              <Hero
-                onOpenContact={() => handleOpenLeadDrawer()}
-                overrideHeadline={hero.headline}
-                overrideSubheadline={hero.subheadline}
-                overrideCtaPrimary={hero.ctaPrimaryLabel}
-                overrideCtaSecondary={hero.ctaSecondaryLabel}
-              />
-              <SectionDivider />
-              <About onOpenContact={() => handleOpenLeadDrawer()} />
-            </React.Fragment>
-          );
-        }
-
-        case 'headingTextBlock':
-          return <HeadingTextBlockComponent block={section as HeadingTextBlock} />;
-
-        case 'richTextBlock':
-          return <RichTextBlockComponent block={section as RichTextBlock} />;
-
-        case 'imageBlock':
-          return <ImageBlockComponent block={section as ImageBlock} />;
-
-        case 'imageWithTextBlock':
-          return (
-            <ImageWithTextBlockComponent
-              block={section as ImageWithTextBlock}
-              onOpenContact={() => handleOpenLeadDrawer()}
-            />
-          );
-
-        case 'ctaBlock':
-          return (
-            <CtaBlockComponent
-              block={section as CtaBlock}
-              onOpenContact={() => handleOpenLeadDrawer()}
-            />
-          );
-
-        case 'servicesBlock':
-          return <Services onSelectService={(title) => handleOpenLeadDrawer(title)} />;
-
-        case 'projectsBlock':
-          return <Projects onOpenContact={() => handleOpenLeadDrawer()} />;
-
-        case 'processBlock':
-          return <Process onOpenContact={() => handleOpenLeadDrawer()} />;
-
-        case 'trustBlock':
-          return <Trust />;
-
-        case 'insightsBlock':
-          return <Insights />;
-
-        case 'faqBlock':
-          return <FAQ onOpenContact={() => handleScrollToContact()} />;
-
-        case 'contactBlock':
-          return (
-            <Contact
-              key={selectedServiceForInquiry || 'contact-form'}
-              preselectedService={selectedServiceForInquiry}
-            />
-          );
-
-        default:
-          return null;
-      }
-    })();
-
-    return (
-      <VisualSectionWrapper
-        key={section._key || `section-${section._type}-${index}`}
-        section={section}
-        index={index}
-        totalSections={sections.length}
-        isVisualEditing={isVisualEditing}
-        onMoveUp={(idx) => moveSection(idx, idx - 1)}
-        onMoveDown={(idx) => moveSection(idx, idx + 1)}
-        onRemove={removeSection}
-        onInsertAfter={(newBlock, atIdx) => addSection(newBlock, atIdx)}
-      >
-        {blockContent}
-      </VisualSectionWrapper>
-    );
-  };
+  }
 
   return (
-    <div className="portfolio-app-root">
-      {/* Cinematic Enter Website Experience */}
-      {!isEntered && (
-        <EnterScreen
-          onEnter={(soundEnabled) => {
-            setIsEntered(true);
-            if (soundEnabled) {
-              ambientAudio.start();
-            }
-          }}
-        />
-      )}
-
-      {/* Interactive Background Grid with Electric Lime Mouse Trail */}
-      <CyberGridCanvas />
-
-      {/* Futuristic Crosshair Custom Cursor with Expansion */}
+    <>
+      <a className="skip" href="#main-content">Skip to content</a>
+      <Navbar />
       <CustomCursor />
-
-      {/* Slide-in Futuristic Lead Generation Drawer */}
-      <LeadDrawer
-        key={selectedServiceForInquiry || 'lead-drawer'}
-        isOpen={isDrawerOpen}
-        onClose={() => setIsDrawerOpen(false)}
-        initialService={selectedServiceForInquiry}
-      />
-
-      {/* Global Navigation with Ambient Audio & Scramble Text */}
-      <Navbar onOpenContact={() => handleOpenLeadDrawer()} />
-
-      {/* Main Content Landmark for Accessibility — Modular Page Builder Array */}
       <main id="main-content">
-        {sections.map((section, index) => renderSectionBlock(section, index))}
+        {sections.map((section, index) => (
+          <VisualSectionWrapper key={section._key} section={section} index={index}
+            totalSections={sections.length} isVisualEditing={isVisualEditing}
+            onMoveUp={idx => moveSection(idx, idx - 1)}
+            onMoveDown={idx => moveSection(idx, idx + 1)}
+            onRemove={removeSection} onInsertAfter={addSection}>
+            {renderSection(section)}
+          </VisualSectionWrapper>
+        ))}
       </main>
-
-      {/* Section K: Footer */}
       <Footer />
-
-      {/* Visual Editor Helper Badge (Preview & Presentation Mode Only) */}
-      {isVisualEditing && <VisualEditorBadge sectionsCount={sections.length} />}
-    </div>
+      {isVisualEditing && (
+        <Suspense fallback={null}>
+          <VisualEditing portal />
+          <VisualEditorBadge sectionsCount={sections.length} />
+        </Suspense>
+      )}
+    </>
   );
-};
+}
 
-export const App: React.FC = () => {
-  return (
-    <CMSProvider>
-      <PortfolioContent />
-    </CMSProvider>
-  );
-};
+export function App() {
+  return <CMSProvider><Portfolio /></CMSProvider>;
+}
 
 export default App;
