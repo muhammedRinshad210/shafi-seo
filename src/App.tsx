@@ -13,6 +13,7 @@ import { FAQ } from './components/FAQ';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
 import { CustomCursor } from './components/CustomCursor';
+import { useDesktopMotion } from './hooks/useDesktopMotion';
 import { VisualSectionWrapper } from './components/VisualSectionWrapper';
 import { VisualEditorBadge } from './components/VisualEditorBadge';
 import {
@@ -27,6 +28,7 @@ const VisualEditing = lazy(() => import('@sanity/visual-editing/react').then(mod
 function Portfolio() {
   const [service, setService] = useState('');
   const { sections, isVisualEditing, moveSection, addSection, removeSection } = useCMSData();
+  useDesktopMotion(sections, isVisualEditing);
   const contact = () => document.getElementById('contact')?.scrollIntoView();
 
   function renderSection(block: PageSectionBlock) {

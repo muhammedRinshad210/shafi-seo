@@ -27,7 +27,9 @@ export function Hero({ block }: { block: HeroBlock }) {
           <div className="location"><MapPin size={16} />Based in {location}</div>
         </div>
         <div className="hero-art" aria-hidden="true">
-          <img src={import.meta.env.BASE_URL + 'images/search-growth.webp'} width="1254" height="1254" alt="" fetchPriority="high" />
+          <div className="hero-art-frame">
+            <img src={import.meta.env.BASE_URL + 'images/search-growth.webp'} width="1254" height="1254" alt="" fetchPriority="high" />
+          </div>
         </div>
       </div>
     </section>
