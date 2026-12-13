@@ -27,7 +27,7 @@ For a phone on the same trusted Wi-Fi network, run `npm run preview -- --host <c
 - [Services](src/data/services.ts) supply both the expandable descriptions and the enquiry dropdown. Edit [questions](src/data/faq.ts) separately.
 - [Illustrative examples](src/data/examples.ts) show sample problems and suggested changes. [Client projects](src/data/projects.ts) are a separate collection. Existing demo projects are drafts. Replace them with verified work and obtain permission before publishing.
 - [Default section order](src/context/CMSContextBase.ts) applies when Sanity has no published home page. Sanity settings, sections and published collections can override the local defaults. Check the preview after editing in Studio. See the [Studio setup](studio/README.md).
-- A real profile photo configured in Sanity or in `profileImage` appears in About. The hero uses [the search illustration](public/images/search-growth.webp).
+- A real profile photo configured in Sanity or in `profileImage` appears in About. The hero uses [the burgundy search illustration](public/images/search-growth-burgundy.webp).
 
 ## Before going live
 

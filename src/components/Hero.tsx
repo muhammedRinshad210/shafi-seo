@@ -2,6 +2,8 @@ import { ArrowDown, ArrowUpRight, MapPin } from 'lucide-react';
 import { useCMSData } from '../context/useCMSData';
 import type { HeroBlock } from '../types';
 
+const imageBase = import.meta.env.BASE_URL + 'images/search-growth-burgundy';
+
 export function Hero({ block }: { block: HeroBlock }) {
   const { siteConfig, sections } = useCMSData();
   const { specialistName, availability, heroHeadline, heroSubheadline, location } = siteConfig;
@@ -28,7 +30,15 @@ export function Hero({ block }: { block: HeroBlock }) {
         </div>
         <div className="hero-art" aria-hidden="true">
           <div className="hero-art-frame">
-            <img src={import.meta.env.BASE_URL + 'images/search-growth.webp'} width="1254" height="1254" alt="" fetchPriority="high" />
+            <img
+              src={imageBase + '.webp'}
+              srcSet={`${imageBase}-small.webp 640w, ${imageBase}.webp 1120w`}
+              sizes="(max-width: 800px) min(89vw, 410px), min(42vw, 570px)"
+              width="1120"
+              height="1120"
+              alt=""
+              fetchPriority="high"
+            />
           </div>
         </div>
       </div>
